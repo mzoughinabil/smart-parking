@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موقف سيارات ذكي – Smart Parking</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Ajout sûr et isolé pour la vidéo Wokwi */
+  .video-wrap {
+    margin: 16px 0;
+    border: 1px solid #38d5f5;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+  }
+  .video-wrap video {
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    background: #000;
+  }
+</style>
+</head>
+<body>
+<header id="accueil">
+  <h1>موقف سيارات ذكي</h1>
+  <p class="fr" lang="fr" dir="ltr">Smart Parking avec Arduino Uno</p>
+  <p class="school">مشروع تكنلوجيا السنة التاسعة 7</p>
+  <p class="school">نموذجية علي طراد</p>
+  <p class="author">اعداد : لينة المزوغي</p>
+</header>
+<nav aria-label="التنقل">
+  <a href="#accueil">الاستقبال</a><a href="#animation">المحاكاة</a><a href="#composants">المكوّنات</a>
+  <a href="#fonctionnement">طريقة العمل</a><a href="#wokwi">تركيب Wokwi</a><a href="#rapport">التقرير</a>
+</nav>
+<main>
+<section id="animation">
+  <h2>المحاكاة <span lang="fr">(Animation)</span></h2>
+
+  <div class="frame" dir="ltr">
+  <svg id="scene" viewBox="0 0 1000 560" width="1000" height="560" role="img"
+       aria-label="مقطع لموقف ذكي: مخطط إلكتروني لدائرة Arduino وسيارة أمام حاجز">
+
+    <defs>
+      <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M40 0H0V40" class="grid"/>
+      </pattern>
+      <marker id="arrow-trig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M0 0L10 5L0 10z" class="tip-trig"/>
+      </marker>
+      <marker id="arrow-echo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M0 0L10 5L0 10z" class="tip-echo"/>
+      </marker>
+    </defs>
+
+    <rect width="1000" height="560" class="sky"/>
+    <rect width="1000" height="560" fill="url(#grid)"/>
+
+    <!-- ================= PLAN ARRIÈRE : CIRCUIT FONCTIONNEL ================= -->
+    <g class="back" id="back-panel">
+      <rect class="panel" x="25" y="18" width="950" height="300" rx="14"/>
+      <text x="42" y="42" class="note">Circuit fonctionnel Arduino</text>
+
+      <!-- Bus d'alimentation 5V / GND -->
+      <path class="power" d="M120 298 H900"/>
+      <text x="205" y="293" class="pin-txt">5V / GND</text>
+      <path class="power-drop" d="M295 298 V253 M545 298 V253 M690 298 V258 M860 298 V276 M470 298 V165"/>
+
+      <!-- Arduino Uno -->
+      <g class="arduino">
+        <rect class="board" x="350" y="55" width="240" height="110" rx="10"/>
+        <rect class="part" x="430" y="82" width="80" height="42" rx="4"/>
+        <text x="470" y="72" class="label">Arduino Uno</text>
+
+        <!-- Broches gauche D2 / D3 -->
+        <circle cx="350" cy="125" r="4" class="pin"/>
+        <text x="363" y="129" class="pin-txt">D2</text>
+        <circle cx="350" cy="145" r="4" class="pin"/>
+        <text x="363" y="149" class="pin-txt">D3</text>
+
+        <!-- Broches bas D4 / D5 / D9 / D10 / D11 -->
+        <circle cx="395" cy="165" r="4" class="pin"/>
+        <text x="395" y="156" class="pin-txt">D4</text>
+        <circle cx="420" cy="165" r="4" class="pin"/>
+        <text x="420" y="156" class="pin-txt">D5</text>
+        <circle cx="485" cy="165" r="4" class="pin"/>
+        <text x="485" y="156" class="pin-txt">D9</text>
+        <circle cx="530" cy="165" r="4" class="pin"/>
+        <text x="530" y="156" class="pin-txt">D10</text>
+        <circle cx="560" cy="165" r="4" class="pin"/>
+        <text x="560" y="156" class="pin-txt">D11</text>
+      </g>
+
+      <!-- Signaux C1 : TRIG (orange) / ECHO (vert-cyan) -->
+      <path class="signal signal-c1 signal-c1-trig" d="M350 125 H240 V224 H256" marker-end="url(#arrow-trig)"/>
+      <path class="signal signal-c1 signal-c1-echo" d="M310 215 V175 H346 V149" marker-end="url(#arrow-echo)"/>
+      <text x="300" y="118" class="pin-txt">TRIG →</text>
+      <text x="315" y="166" class="pin-txt">← ECHO</text>
+
+      <!-- Signaux C2 : TRIG / ECHO -->
+      <path class="signal signal-c2 signal-c2-trig" d="M395 165 V235 H506" marker-end="url(#arrow-trig)"/>
+      <path class="signal signal-c2 signal-c2-echo" d="M560 215 V180 H420 V169" marker-end="url(#arrow-echo)"/>
+
+      <!-- D9 vers Servomoteur (passe sous D10/D11) -->
+      <path class="signal signal-servo" d="M485 165 V190 H640 V238 H656"/>
+
+      <!-- D10 / D11 vers module LED -->
+      <path class="signal signal-led" d="M530 165 V176 H917 V222 M560 165 V184 H813 V222"/>
+
+      <!-- Capteur C1 centré au-dessus de la voiture à l'arrêt (x=295) -->
+      <g class="sensor-c1">
+        <text x="295" y="206" class="label">Capteur C1</text>
+        <rect class="board" x="260" y="215" width="70" height="38" rx="5"/>
+        <circle class="part" cx="277" cy="234" r="11"/>
+        <circle class="part" cx="313" cy="234" r="11"/>
+        <g class="wave-c1">
+          <path class="wave" d="M280 258 q15 10 30 0"/>
+          <path class="wave" d="M270 282 q25 14 50 0"/>
+          <path class="wave" d="M260 308 q35 18 70 0"/>
+          <path class="wave" d="M250 336 q45 24 90 0"/>
+          <path class="wave" d="M240 366 q55 28 110 0"/>
+        </g>
+      </g>
+
+      <!-- Capteur C2 centré au-dessus de la zone de passage (x=545) -->
+      <g class="sensor-c2">
+        <text x="545" y="206" class="label">Capteur C2</text>
+        <rect class="board" x="510" y="215" width="70" height="38" rx="5"/>
+        <circle class="part" cx="527" cy="234" r="11"/>
+        <circle class="part" cx="563" cy="234" r="11"/>
+        <g class="wave-c2">
+          <path class="wave" d="M530 258 q15 10 30 0"/>
+          <path class="wave" d="M520 282 q25 14 50 0"/>
+          <path class="wave" d="M510 308 q35 18 70 0"/>
+          <path class="wave" d="M500 336 q45 24 90 0"/>
+          <path class="wave" d="M490 366 q55 28 110 0"/>
+        </g>
+      </g>
+
+      <!-- Servomoteur SG90 -->
+      <g class="servo">
+        <text x="690" y="203" class="label">Servomoteur SG90</text>
+        <rect class="board" x="660" y="218" width="60" height="40" rx="6"/>
+        <circle class="part" cx="690" cy="238" r="13"/>
+        <g class="servo-horn">
+          <line x1="690" y1="238" x2="690" y2="212" class="horn"/>
+          <circle cx="690" cy="212" r="3" class="pivot"/>
+        </g>
+        <text x="690" y="274" class="pin-txt">Signal D9</text>
+        <path class="link" d="M660 250 L600 385"/>
+      </g>
+
+      <!-- Module LED sans résistances -->
+      <g class="led-module">
+        <rect class="board" x="760" y="210" width="210" height="66" rx="8"/>
+        <circle cx="813" cy="232" r="10" class="led-red-sch"/>
+        <text x="813" y="262" class="pin-txt">LED Rouge (D11)</text>
+        <circle cx="917" cy="232" r="10" class="led-green-sch"/>
+        <text x="917" y="262" class="pin-txt">LED Verte (D10)</text>
+      </g>
+    </g>
+
+    <!-- Projections schéma -> monde physique alignées avec la voiture -->
+    <g class="projections">
+      <line x1="295" y1="318" x2="295" y2="365" class="proj"/>
+      <line x1="545" y1="318" x2="545" y2="365" class="proj"/>
+      <line x1="600" y1="318" x2="600" y2="370" class="proj"/>
+    </g>
+
+    <!-- ================= PLAN AVANT ================= -->
+    <rect class="road" x="0" y="455" width="1000" height="105"/>
+    <path class="lane" d="M0 510H1000"/>
+
+    <path class="bay" d="M655 455 l-20 90 M915 455 l-20 90 M785 455 l-20 90"/>
+
+    <rect class="psign" x="936" y="345" width="48" height="48" rx="8"/>
+    <path class="pole" d="M960 393V465"/>
+    <text x="960" y="382" class="p">P</text>
+
+    <rect class="post" x="584" y="370" width="32" height="95" rx="4"/>
+    <g class="barrier">
+      <rect class="arm" x="432" y="378" width="176" height="14" rx="7"/>
+      <path class="stripes" d="M455 378l-8 14M490 378l-8 14M525 378l-8 14M560 378l-8 14"/>
+      <circle class="pivot" cx="600" cy="385" r="9"/>
+    </g>
+
+    <path class="pole" d="M630 398V465"/>
+    <rect class="post" x="612" y="330" width="36" height="70" rx="10"/>
+    <circle class="led-red on" cx="630" cy="349" r="12"/>
+    <circle class="led-green" cx="630" cy="380" r="12"/>
+
+    <!-- Voiture réduite et orientée vers le parking -->
+    <g class="car">
+      <g transform="translate(302.5 465) scale(0.77) translate(-302.5 -465) translate(605 0) scale(-1 1)">
+        <path class="body" d="M185 440V408q2-12 18-15l42-6 28-34q5-6 14-6h62q9 0 14 7l24 34 22 6q11 4 11 16v30z"/>
+        <path class="glass" d="M258 386l24-29h28v29zM318 357h30l20 29h-50z"/>
+        <g class="wheel"><circle cx="232" cy="441" r="24"/><circle cx="232" cy="441" r="9"/></g>
+        <g class="wheel"><circle cx="372" cy="441" r="24"/><circle cx="372" cy="441" r="9"/></g>
+      </g>
+    </g>
+
+    <text x="150" y="543" class="zone">الطريق</text>
+    <text x="600" y="492" class="zone">الحاجز</text>
+    <text x="830" y="548" class="zone">الموقف</text>
+  </svg>
+  </div>
+
+  <div class="controls">
+    <button type="button" id="btn-start">ابدأ</button>
+    <button type="button" id="btn-pause">إيقاف مؤقت</button>
+    <button type="button" id="btn-reset">إعادة</button>
+    <button type="button" id="btn-step">الخطوة التالية</button>
+    <button type="button" id="btn-view">إبراز المخطط</button>
+    <button type="button" id="btn-fullscreen">ملء الشاشة</button>
+  </div>
+
+  <div id="hud">
+    <p>الحالة: <bdi id="hud-etat" aria-live="polite"></bdi></p>
+    <p>المسافة C1: <bdi id="hud-c1"></bdi></p>
+    <p>المسافة C2: <bdi id="hud-c2"></bdi></p>
+    <p>مهلة التحرير: <bdi id="hud-tempo"></bdi></p>
+  </div>
+</section>
+
+<section id="composants">
+  <h2>المكوّنات <span lang="fr">(Composants)</span></h2>
+  <ul>
+    <li>بطاقة <span lang="fr">Arduino Uno R3</span></li>
+    <li>لاقطان بالموجات فوق الصوتية <span lang="fr">C1</span> و <span lang="fr">C2 (HC-SR04)</span></li>
+    <li>محرك مؤازر <span lang="fr">Servomoteur SG90</span></li>
+    <li>صمامان ضوئيان <span lang="fr">LED</span> (أحمر وأخضر) + مقاومتان <span lang="fr">220 Ω</span></li>
+  </ul>
+</section>
+
+<section id="fonctionnement">
+  <h2>طريقة العمل <span lang="fr">(Fonctionnement)</span></h2>
+  <ol>
+    <li><b>اكتساب المعلومة:</b> يكشف <span lang="fr">C1</span> وصول السيارة (أقل من <span lang="fr">15 cm</span>).</li>
+    <li><b>معالجة المعلومة:</b> تتحقق بطاقة <span lang="fr">Arduino</span> من الإشارة بعد قياسين متتاليين.</li>
+    <li><b>إرسال الأمر:</b> يرسل <span lang="fr">Arduino</span> إشارة إلى <span lang="fr">Servo (D9)</span> لرفع الحاجز، ويضيء الصمام الأخضر <span lang="fr">(D10)</span>.</li>
+    <li><b>مراقبة المرور:</b> يكشف <span lang="fr">C2</span> مرور السيارة (أقل من <span lang="fr">10 cm</span>) ويبقي الحاجز مفتوحاً.</li>
+    <li><b>الغلق الآمن:</b> بعد مغادرة السيارة لمنطقة المرور <span lang="fr">(C2 &gt; 15 cm)</span> وانتظار <span lang="fr">500 ms</span>، يُغلق الحاجز ويضيء الصمام الأحمر <span lang="fr">(D11)</span>.</li>
+  </ol>
+</section>
+
+<section id="wokwi">
+  <h2>تركيب <span lang="fr">Wokwi</span></h2>
+
+  <!-- Vidéo ajoutée : ne touche pas à l'animation -->
+  <div class="video-wrap" dir="ltr">
+    <video controls playsinline preload="metadata">
+      <source src="assets/video/simulation-wokwi.mp4" type="video/mp4">
+      متصفحك لا يدعم تشغيل الفيديو.
+    </video>
+  </div>
+
+  <p><a class="btn" href="https://wokwi.com/projects/484308556256444417" target="_blank" rel="noopener">فتح المشروع على <span lang="fr">Wokwi</span></a></p>
+</section>
+
+<section id="rapport">
+  <h2>التقرير <span lang="fr">(Rapport)</span></h2>
+  <p>سيضاف التقرير في مرحلة لاحقة.</p>
+</section>
+</main>
+<script src="animation.js" defer></script>
+</body>
+</html>
