@@ -6,7 +6,7 @@
 <title>موقف سيارات ذكي – Smart Parking</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  /* Ajout sûr et isolé pour la vidéo Wokwi */
+  /* Styles isolés pour vidéos et fiches composants */
   .video-wrap {
     margin: 16px 0;
     border: 1px solid #38d5f5;
@@ -20,6 +20,108 @@
     max-height: 70vh;
     background: #000;
   }
+  .intro-desc { margin-bottom: 10px; font-size: 1rem; }
+
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .comp-card {
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .comp-card .img-box {
+    background: #fff;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .comp-card .img-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .comp-card .body {
+    padding: 12px 14px;
+    font-size: .96rem;
+  }
+  .comp-card h3 {
+    color: var(--cyan);
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+  }
+  .comp-card ul {
+    padding-inline-start: 18px;
+    margin: 6px 0;
+  }
+  .mini-code {
+    background: #071126;
+    border: 1px solid #2b4d80;
+    border-radius: 6px;
+    padding: 6px 10px;
+    direction: ltr;
+    text-align: left;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: #9be8fa;
+    margin-top: 8px;
+    white-space: pre-wrap;
+  }
+  .arduino-large {
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+  }
+  .arduino-large .arduino-top {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 700px) {
+    .arduino-large .arduino-top { grid-template-columns: 1fr; }
+  }
+  .arduino-large .img-box {
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .arduino-large .img-box img {
+    max-width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+  }
+  .truth-table, .pin-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: .93rem;
+  }
+  .truth-table th, .truth-table td,
+  .pin-table th, .pin-table td {
+    border: 1px solid #2b4d80;
+    padding: 7px 9px;
+    text-align: center;
+  }
+  .truth-table th, .pin-table th {
+    background: #18315e;
+    color: var(--cyan);
+  }
+  .badge-on { color: var(--green); font-weight: bold; }
+  .badge-off { color: var(--red); font-weight: bold; }
 </style>
 </head>
 <body>
@@ -31,10 +133,31 @@
   <p class="author">اعداد : لينة المزوغي</p>
 </header>
 <nav aria-label="التنقل">
-  <a href="#accueil">الاستقبال</a><a href="#animation">المحاكاة</a><a href="#composants">المكوّنات</a>
-  <a href="#fonctionnement">طريقة العمل</a><a href="#wokwi">تركيب Wokwi</a><a href="#rapport">التقرير</a>
+  <a href="#accueil">الاستقبال</a>
+  <a href="#intro">المقدمة</a>
+  <a href="#animation">المحاكاة</a>
+  <a href="#composants">المكوّنات</a>
+  <a href="#fonctionnement">طريقة العمل</a>
+  <a href="#wokwi">تركيب Wokwi</a>
+  <a href="#rapport">التقرير</a>
 </nav>
 <main>
+
+<!-- ================= SECTION INTRO VIDÉO ================= -->
+<section id="intro">
+  <h2>فيديو تقديمي <span lang="fr">(Introduction)</span></h2>
+  <p class="intro-desc">
+    شاهد هذا المقطع القصير الذي يقدّم فكرة المشروع: كيف يكتشف الموقف الذكي السيارة ويفتح الحاجز تلقائياً.
+  </p>
+  <div class="video-wrap" dir="ltr">
+    <video controls playsinline preload="none" poster="assets/video/intro-poster.jpg">
+      <source src="assets/video/intro-smart-parking.mp4" type="video/mp4">
+      متصفحك لا يدعم تشغيل الفيديو.
+    </video>
+  </div>
+</section>
+
+<!-- ================= SECTION ANIMATION SVG ================= -->
 <section id="animation">
   <h2>المحاكاة <span lang="fr">(Animation)</span></h2>
 
@@ -57,29 +180,24 @@
     <rect width="1000" height="560" class="sky"/>
     <rect width="1000" height="560" fill="url(#grid)"/>
 
-    <!-- ================= PLAN ARRIÈRE : CIRCUIT FONCTIONNEL ================= -->
     <g class="back" id="back-panel">
       <rect class="panel" x="25" y="18" width="950" height="300" rx="14"/>
       <text x="42" y="42" class="note">Circuit fonctionnel Arduino</text>
 
-      <!-- Bus d'alimentation 5V / GND -->
       <path class="power" d="M120 298 H900"/>
       <text x="205" y="293" class="pin-txt">5V / GND</text>
       <path class="power-drop" d="M295 298 V253 M545 298 V253 M690 298 V258 M860 298 V276 M470 298 V165"/>
 
-      <!-- Arduino Uno -->
       <g class="arduino">
         <rect class="board" x="350" y="55" width="240" height="110" rx="10"/>
         <rect class="part" x="430" y="82" width="80" height="42" rx="4"/>
         <text x="470" y="72" class="label">Arduino Uno</text>
 
-        <!-- Broches gauche D2 / D3 -->
         <circle cx="350" cy="125" r="4" class="pin"/>
         <text x="363" y="129" class="pin-txt">D2</text>
         <circle cx="350" cy="145" r="4" class="pin"/>
         <text x="363" y="149" class="pin-txt">D3</text>
 
-        <!-- Broches bas D4 / D5 / D9 / D10 / D11 -->
         <circle cx="395" cy="165" r="4" class="pin"/>
         <text x="395" y="156" class="pin-txt">D4</text>
         <circle cx="420" cy="165" r="4" class="pin"/>
@@ -92,23 +210,17 @@
         <text x="560" y="156" class="pin-txt">D11</text>
       </g>
 
-      <!-- Signaux C1 : TRIG (orange) / ECHO (vert-cyan) -->
       <path class="signal signal-c1 signal-c1-trig" d="M350 125 H240 V224 H256" marker-end="url(#arrow-trig)"/>
       <path class="signal signal-c1 signal-c1-echo" d="M310 215 V175 H346 V149" marker-end="url(#arrow-echo)"/>
       <text x="300" y="118" class="pin-txt">TRIG →</text>
       <text x="315" y="166" class="pin-txt">← ECHO</text>
 
-      <!-- Signaux C2 : TRIG / ECHO -->
       <path class="signal signal-c2 signal-c2-trig" d="M395 165 V235 H506" marker-end="url(#arrow-trig)"/>
       <path class="signal signal-c2 signal-c2-echo" d="M560 215 V180 H420 V169" marker-end="url(#arrow-echo)"/>
 
-      <!-- D9 vers Servomoteur (passe sous D10/D11) -->
       <path class="signal signal-servo" d="M485 165 V190 H640 V238 H656"/>
-
-      <!-- D10 / D11 vers module LED -->
       <path class="signal signal-led" d="M530 165 V176 H917 V222 M560 165 V184 H813 V222"/>
 
-      <!-- Capteur C1 centré au-dessus de la voiture à l'arrêt (x=295) -->
       <g class="sensor-c1">
         <text x="295" y="206" class="label">Capteur C1</text>
         <rect class="board" x="260" y="215" width="70" height="38" rx="5"/>
@@ -123,7 +235,6 @@
         </g>
       </g>
 
-      <!-- Capteur C2 centré au-dessus de la zone de passage (x=545) -->
       <g class="sensor-c2">
         <text x="545" y="206" class="label">Capteur C2</text>
         <rect class="board" x="510" y="215" width="70" height="38" rx="5"/>
@@ -138,7 +249,6 @@
         </g>
       </g>
 
-      <!-- Servomoteur SG90 -->
       <g class="servo">
         <text x="690" y="203" class="label">Servomoteur SG90</text>
         <rect class="board" x="660" y="218" width="60" height="40" rx="6"/>
@@ -151,7 +261,6 @@
         <path class="link" d="M660 250 L600 385"/>
       </g>
 
-      <!-- Module LED sans résistances -->
       <g class="led-module">
         <rect class="board" x="760" y="210" width="210" height="66" rx="8"/>
         <circle cx="813" cy="232" r="10" class="led-red-sch"/>
@@ -161,17 +270,14 @@
       </g>
     </g>
 
-    <!-- Projections schéma -> monde physique alignées avec la voiture -->
     <g class="projections">
       <line x1="295" y1="318" x2="295" y2="365" class="proj"/>
       <line x1="545" y1="318" x2="545" y2="365" class="proj"/>
       <line x1="600" y1="318" x2="600" y2="370" class="proj"/>
     </g>
 
-    <!-- ================= PLAN AVANT ================= -->
     <rect class="road" x="0" y="455" width="1000" height="105"/>
     <path class="lane" d="M0 510H1000"/>
-
     <path class="bay" d="M655 455 l-20 90 M915 455 l-20 90 M785 455 l-20 90"/>
 
     <rect class="psign" x="936" y="345" width="48" height="48" rx="8"/>
@@ -190,7 +296,6 @@
     <circle class="led-red on" cx="630" cy="349" r="12"/>
     <circle class="led-green" cx="630" cy="380" r="12"/>
 
-    <!-- Voiture réduite et orientée vers le parking -->
     <g class="car">
       <g transform="translate(302.5 465) scale(0.77) translate(-302.5 -465) translate(605 0) scale(-1 1)">
         <path class="body" d="M185 440V408q2-12 18-15l42-6 28-34q5-6 14-6h62q9 0 14 7l24 34 22 6q11 4 11 16v30z"/>
@@ -223,53 +328,204 @@
   </div>
 </section>
 
+<!-- ================= COMPOSANTS : FICHES VISUELLES BILINGUES ================= -->
 <section id="composants">
-  <h2>المكوّنات <span lang="fr">(Composants)</span></h2>
-  <ul>
-    <li>بطاقة <span lang="fr">Arduino Uno R3</span></li>
-    <li>لاقطان بالموجات فوق الصوتية <span lang="fr">C1</span> و <span lang="fr">C2 (HC-SR04)</span></li>
-    <li>محرك مؤازر <span lang="fr">Servomoteur SG90</span></li>
-    <li>صمامان ضوئيان <span lang="fr">LED</span> (أحمر وأخضر) + مقاومتان <span lang="fr">220 Ω</span></li>
-  </ul>
+  <h2>المكوّنات <span lang="fr">(Composants – صور وشرح مبسط)</span></h2>
+
+  <div class="arduino-large">
+    <h3>1. بطاقة أردوينو أونو — <span lang="fr">Carte Arduino Uno R3</span></h3>
+    <div class="arduino-top">
+      <div class="img-box">
+        <img src="assets/images/arduino-uno.jpg" alt="Arduino Uno R3">
+      </div>
+      <div>
+        <p><b>ما هي؟</b> بطاقة إلكترونية صغيرة تحتوي على معالج، نكتب فيها البرنامج فتنفذه.</p>
+        <ul>
+          <li><b>التغذية — Alimentation :</b> 5V.</li>
+          <li><b>الأرجل الرقمية — Broches numériques :</b> من D2 إلى D13.</li>
+          <li><b>المداخل — Entrées :</b> إشارات تأتي من المستشعرات.</li>
+          <li><b>المخارج — Sorties :</b> أوامر تذهب إلى المحرك والصمامات.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h4>جدول الربط المستعمل في مشروعنا (Broches utilisées)</h4>
+    <table class="pin-table">
+      <thead>
+        <tr>
+          <th>المكوّن (Composant)</th>
+          <th>الرجل (Broche)</th>
+          <th>النوع (Type)</th>
+          <th>الدور (Rôle)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>مستشعر C1 — Capteur C1</td><td>D2 (TRIG) / D3 (ECHO)</td><td>مدخل / مخرج</td><td>إرسال الموجة واستقبالها</td></tr>
+        <tr><td>مستشعر C2 — Capteur C2</td><td>D4 (TRIG) / D5 (ECHO)</td><td>مدخل / مخرج</td><td>مراقبة مرور السيارة</td></tr>
+        <tr><td>محرك مؤازر — Servomoteur SG90</td><td>D9</td><td>مخرج (PWM)</td><td>تحريك الحاجز</td></tr>
+        <tr><td>صمام أخضر — LED verte</td><td>D10</td><td>مخرج رقمي</td><td>الحاجز مفتوح</td></tr>
+        <tr><td>صمام أحمر — LED rouge</td><td>D11</td><td>مخرج رقمي</td><td>الحاجز مغلق</td></tr>
+      </tbody>
+    </table>
+
+    <div class="mini-code">// مثال بسيط: تشغيل الصمام الأخضر على الرجل D10
+pinMode(10, OUTPUT);
+digitalWrite(10, HIGH);</div>
+  </div>
+
+  <div class="comp-grid">
+
+    <div class="comp-card">
+      <div class="img-box">
+        <img src="assets/images/hc-sr04.jpg" alt="Capteur HC-SR04">
+      </div>
+      <div class="body">
+        <h3>2. لاقط الموجات فوق الصوتية — <span lang="fr">Capteur HC-SR04</span></h3>
+        <ul>
+          <li><b>VCC :</b> التغذية (+5V) — <i>Alimentation</i></li>
+          <li><b>Trig :</b> إرسال النبضة — <i>Déclenchement</i></li>
+          <li><b>Echo :</b> استقبال الصدى — <i>Réception</i></li>
+          <li><b>GND :</b> الأرضي — <i>Masse</i></li>
+          <li><b>المدى — Portée :</b> من 2 cm إلى 400 cm.</li>
+        </ul>
+        <div class="mini-code">digitalWrite(TRIG, HIGH);
+delayMicroseconds(10);
+long duree = pulseIn(ECHO, HIGH);</div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="img-box">
+        <img src="assets/images/servo-sg90.jpg" alt="Servomoteur SG90">
+      </div>
+      <div class="body">
+        <h3>3. المحرك المؤازر — <span lang="fr">Servomoteur SG90</span></h3>
+        <ul>
+          <li><b>بني — Marron :</b> الأرضي (<i>GND</i>)</li>
+          <li><b>أحمر — Rouge :</b> التغذية (<i>5V</i>)</li>
+          <li><b>برتقالي — Orange :</b> إشارة التحكم (<i>Signal D9</i>)</li>
+          <li><b>0° :</b> غلق الحاجز — <i>barrière fermée</i></li>
+          <li><b>90° :</b> فتح الحاجز — <i>barrière ouverte</i></li>
+        </ul>
+        <div class="mini-code">#include &lt;Servo.h&gt;
+Servo monServo;
+monServo.attach(9);
+monServo.write(90);</div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="img-box">
+        <img src="assets/images/led.jpg" alt="LEDs et résistance 220 ohm">
+      </div>
+      <div class="body">
+        <h3>4. الصمامات الضوئية والمقاومة — <span lang="fr">LED + Résistance 220 Ω</span></h3>
+        <ul>
+          <li><b>صمام أخضر — LED verte (D10) :</b> الحاجز مفتوح</li>
+          <li><b>صمام أحمر — LED rouge (D11) :</b> الحاجز مغلق</li>
+          <li><b>مقاومة 220 Ω :</b> لحماية الصمام — <i>Résistance de protection</i></li>
+          <li><b>القطب الموجب (+) :</b> الرجل الطويلة (<i>Anode</i>)</li>
+          <li><b>القطب السالب (−) :</b> الرجل القصيرة (<i>Cathode</i>)</li>
+        </ul>
+        <div class="mini-code">pinMode(10, OUTPUT); // LED خضراء
+pinMode(11, OUTPUT); // LED حمراء
+digitalWrite(10, HIGH);</div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>جدول الحقيقة / حالات النظام — <span lang="fr">Table de vérité</span></h3>
+  <table class="truth-table">
+    <thead>
+      <tr>
+        <th>المستشعر C1 (المدخل)</th>
+        <th>المستشعر C2 (المرور)</th>
+        <th>حالة الحاجز</th>
+        <th>المحرك D9</th>
+        <th>LED خضراء D10</th>
+        <th>LED حمراء D11</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>&gt; 15 cm (لا سيارة)</td>
+        <td>&gt; 15 cm (خالي)</td>
+        <td>مغلق</td>
+        <td>0°</td>
+        <td class="badge-off">0 (منطفئ)</td>
+        <td class="badge-on">1 (مضيء)</td>
+      </tr>
+      <tr>
+        <td>&lt; 15 cm (وصول سيارة)</td>
+        <td>&gt; 15 cm</td>
+        <td>يفتح</td>
+        <td>90°</td>
+        <td class="badge-on">1 (مضيء)</td>
+        <td class="badge-off">0 (منطفئ)</td>
+      </tr>
+      <tr>
+        <td>&gt; 15 cm</td>
+        <td>&lt; 10 cm (السيارة تمر)</td>
+        <td>يبقى مفتوحاً</td>
+        <td>90°</td>
+        <td class="badge-on">1 (مضيء)</td>
+        <td class="badge-off">0 (منطفئ)</td>
+      </tr>
+      <tr>
+        <td>&gt; 15 cm</td>
+        <td>&gt; 15 cm + 500 ms</td>
+        <td>يغلق</td>
+        <td>0°</td>
+        <td class="badge-off">0 (منطفئ)</td>
+        <td class="badge-on">1 (مضيء)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="intro-desc">
+    <b>ملاحظة:</b> الرقم <b>1</b> يعني إشارة عالية (<span lang="fr">HIGH = 5V</span>)، والرقم <b>0</b> يعني إشارة منخفضة (<span lang="fr">LOW = 0V</span>).
+  </p>
 </section>
 
 <section id="fonctionnement">
   <h2>طريقة العمل <span lang="fr">(Fonctionnement)</span></h2>
   <ol>
-    <li><b>اكتساب المعلومة:</b> يكشف <span lang="fr">C1</span> وصول السيارة (أقل من <span lang="fr">15 cm</span>).</li>
-    <li><b>معالجة المعلومة:</b> تتحقق بطاقة <span lang="fr">Arduino</span> من الإشارة بعد قياسين متتاليين.</li>
-    <li><b>إرسال الأمر:</b> يرسل <span lang="fr">Arduino</span> إشارة إلى <span lang="fr">Servo (D9)</span> لرفع الحاجز، ويضيء الصمام الأخضر <span lang="fr">(D10)</span>.</li>
-    <li><b>مراقبة المرور:</b> يكشف <span lang="fr">C2</span> مرور السيارة (أقل من <span lang="fr">10 cm</span>) ويبقي الحاجز مفتوحاً.</li>
-    <li><b>الغلق الآمن:</b> بعد مغادرة السيارة لمنطقة المرور <span lang="fr">(C2 &gt; 15 cm)</span> وانتظار <span lang="fr">500 ms</span>، يُغلق الحاجز ويضيء الصمام الأحمر <span lang="fr">(D11)</span>.</li>
+    <li><b>اكتساب المعلومة — Acquisition :</b> يكشف <span lang="fr">C1</span> وصول السيارة (أقل من <span lang="fr">15 cm</span>).</li>
+    <li><b>معالجة المعلومة — Traitement :</b> تتحقق بطاقة <span lang="fr">Arduino</span> من الإشارة بعد قياسين متتاليين.</li>
+    <li><b>إرسال الأمر — Commande :</b> يرسل <span lang="fr">Arduino</span> إشارة إلى <span lang="fr">Servo (D9)</span> لرفع الحاجز، ويضيء الصمام الأخضر <span lang="fr">(D10)</span>.</li>
+    <li><b>مراقبة المرور — Contrôle :</b> يكشف <span lang="fr">C2</span> مرور السيارة (أقل من <span lang="fr">10 cm</span>) ويبقي الحاجز مفتوحاً.</li>
+    <li><b>الغلق الآمن — Fermeture :</b> بعد مغادرة السيارة <span lang="fr">(C2 &gt; 15 cm)</span> وانتظار <span lang="fr">500 ms</span>، يُغلق الحاجز ويضيء الصمام الأحمر <span lang="fr">(D11)</span>.</li>
   </ol>
 </section>
 
 <section id="wokwi">
   <h2>تركيب <span lang="fr">Wokwi</span></h2>
-
-  <!-- Vidéo ajoutée : ne touche pas à l'animation -->
   <div class="video-wrap" dir="ltr">
     <video controls playsinline preload="metadata">
       <source src="assets/video/simulation-wokwi.mp4" type="video/mp4">
       متصفحك لا يدعم تشغيل الفيديو.
     </video>
   </div>
-
   <p><a class="btn" href="https://wokwi.com/projects/484308556256444417" target="_blank" rel="noopener">فتح المشروع على <span lang="fr">Wokwi</span></a></p>
 </section>
 
 <section id="rapport">
   <h2>التقرير <span lang="fr">(Rapport)</span></h2>
   <p>
-  <a class="btn" href="rapport/Smart-Parking-Arabe.pdf" target="_blank" rel="noopener">
-    تحميل التقرير بصيغة <span lang="fr">PDF</span>
-  </a>
-</p>
-<div style="margin-top:18px;text-align:center;">
-  <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fmzoughinabil.github.io%2Fsmart-parking%2F"
-       alt="QR Code" style="border:1px solid #38d5f5;padding:6px;border-radius:8px;background:#fff;">
-  <p style="font-size:.9rem;opacity:.85;">رمز QR للوصول المباشر إلى الموقع</p>
-</div>
+    <a class="btn" href="rapport/Smart-Parking-Arabe.pdf" target="_blank" rel="noopener">
+      تحميل التقرير الكامل بصيغة <span lang="fr">PDF</span>
+    </a>
+  </p>
+  <p>
+    <a class="btn" href="rapport-visuel.html" target="_blank" rel="noopener">
+      الملخص البصري المبسط للطباعة <span lang="fr">(PDF)</span>
+    </a>
+  </p>
+  <div style="margin-top:18px;text-align:center;">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fmzoughinabil.github.io%2Fsmart-parking%2F"
+         alt="QR Code" style="border:1px solid #38d5f5;padding:6px;border-radius:8px;background:#fff;">
+    <p style="font-size:.9rem;opacity:.85;">رمز QR للوصول المباشر إلى الموقع</p>
+  </div>
 </section>
 </main>
 <script src="animation.js" defer></script>
