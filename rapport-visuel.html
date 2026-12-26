@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الملخص البصري المبسط – موقف سيارات ذكي</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    color: #111; background: #f4f6f9;
+    margin: 0; padding: 16px; line-height: 1.6;
+  }
+  .sheet {
+    max-width: 900px; margin: auto; background: #fff;
+    padding: 22px 26px; border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  }
+  .print-bar { text-align: center; margin-bottom: 16px; }
+  .print-btn {
+    background: #0b3d91; color: #fff; border: none;
+    padding: 10px 22px; border-radius: 8px;
+    font-size: 16px; cursor: pointer;
+  }
+  h1 { text-align: center; color: #0b3d91; font-size: 24px; margin-bottom: 4px; }
+  .sub { text-align: center; color: #555; margin-bottom: 18px; font-size: 14px; }
+  h2 {
+    color: #0b3d91; font-size: 18px;
+    border-bottom: 2px solid #0b3d91;
+    padding-bottom: 4px; margin-top: 22px;
+  }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  .card {
+    border: 1px solid #bbb; border-radius: 8px;
+    padding: 10px; page-break-inside: avoid;
+  }
+  .card img {
+    width: 100%; height: 140px; object-fit: contain;
+    background: #fafafa; border-radius: 6px;
+  }
+  .card h3 { color: #0b3d91; font-size: 15px; margin: 8px 0 4px; }
+  .card p, .card li { font-size: 12.5px; margin: 3px 0; }
+  .arduino-box {
+    border: 2px solid #0b3d91; border-radius: 8px;
+    padding: 12px; margin: 12px 0;
+    display: grid; grid-template-columns: 1fr 1.3fr;
+    gap: 12px; align-items: center; page-break-inside: avoid;
+  }
+  .arduino-box img { width: 100%; max-height: 180px; object-fit: contain; }
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 10px 0 16px; font-size: 12.5px;
+  }
+  th, td { border: 1px solid #777; padding: 6px 8px; text-align: center; }
+  th { background: #e8f0fe; color: #0b3d91; }
+  .code {
+    background: #f4f6f9; border: 1px solid #ccc;
+    border-radius: 6px; padding: 8px 10px;
+    direction: ltr; text-align: left;
+    font-family: Consolas, monospace; font-size: 11.5px;
+    white-space: pre-wrap;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { box-shadow: none; max-width: 100%; padding: 0; }
+    .print-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-bar">
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ بصيغة PDF</button>
+</div>
+
+<div class="sheet">
+  <h1>موقف سيارات ذكي – ملخص بصري مبسط</h1>
+  <p class="sub">مشروع التكنولوجيا – السنة التاسعة 7 – نموذجية علي طراد – إعداد: لينة المزوغي</p>
+
+  <h2>1. بطاقة أردوينو — Arduino Uno R3</h2>
+  <div class="arduino-box">
+    <img src="assets/images/arduino-uno.jpg" alt="Arduino Uno R3">
+    <div>
+      <p><b>الدور — Rôle :</b> تستقبل المعلومة وتنفذ البرنامج.</p>
+      <p><b>التغذية — Alimentation :</b> 5V.</p>
+      <p><b>المداخل — Entrées :</b> C1 على D2/D3 — C2 على D4/D5.</p>
+      <p><b>المخارج — Sorties :</b> Servo D9 — LED خضراء D10 — LED حمراء D11.</p>
+    </div>
+  </div>
+
+  <h2>2. المكوّنات الأساسية — Composants</h2>
+  <div class="cards">
+    <div class="card">
+      <img src="assets/images/hc-sr04.jpg" alt="HC-SR04">
+      <h3>لاقط HC-SR04 — Capteur ultrasons</h3>
+      <p><b>VCC:</b> التغذية — <b>Trig:</b> إرسال — <b>Echo:</b> استقبال — <b>GND:</b> الأرضي.</p>
+      <p>المدى: من 2 cm إلى 400 cm.</p>
+    </div>
+    <div class="card">
+      <img src="assets/images/servo-sg90.jpg" alt="SG90">
+      <h3>محرك مؤازر — Servomoteur SG90</h3>
+      <p><b>بني Marron:</b> GND — <b>أحمر Rouge:</b> 5V — <b>برتقالي Orange:</b> Signal D9.</p>
+      <p>0° غلق / 90° فتح.</p>
+    </div>
+    <div class="card">
+      <img src="assets/images/led.jpg" alt="LED">
+      <h3>صمامات LED + مقاومة 220 Ω</h3>
+      <p><b>أخضر Vert D10:</b> مفتوح — <b>أحمر Rouge D11:</b> مغلق.</p>
+      <p>المقاومة 220 Ω تحمي الصمام.</p>
+    </div>
+    <div class="card">
+      <h3>مبدأ العمل — Fonctionnement</h3>
+      <ul>
+        <li>C1 يكشف السيارة (&lt; 15 cm).</li>
+        <li>Arduino يرفع الحاجز (90°) ويضيء الأخضر.</li>
+        <li>C2 يؤكد المرور (&lt; 10 cm).</li>
+        <li>بعد C2 &gt; 15 cm + 500 ms يُغلق الحاجز ويضيء الأحمر.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>3. جدول الحقيقة — Table de vérité</h2>
+  <table>
+    <thead>
+      <tr><th>C1</th><th>C2</th><th>D9 الحاجز</th><th>D10 أخضر</th><th>D11 أحمر</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>&gt; 15 cm</td><td>&gt; 15 cm</td><td>0° مغلق</td><td>0</td><td>1</td></tr>
+      <tr><td>&lt; 15 cm</td><td>&gt; 15 cm</td><td>90° مفتوح</td><td>1</td><td>0</td></tr>
+      <tr><td>&gt; 15 cm</td><td>&lt; 10 cm</td><td>90° يبقى مفتوحاً</td><td>1</td><td>0</td></tr>
+      <tr><td>&gt; 15 cm</td><td>&gt; 15 cm + 500ms</td><td>0° يغلق</td><td>0</td><td>1</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. أمثلة برمجية — Mini-programmes</h2>
+  <p><b>HC-SR04 :</b></p>
+  <div class="code">digitalWrite(TRIG, HIGH);
+delayMicroseconds(10);
+long duree = pulseIn(ECHO, HIGH);
+int distance = duree * 0.034 / 2;</div>
+
+  <p><b>Servomoteur SG90 :</b></p>
+  <div class="code">#include &lt;Servo.h&gt;
+Servo servo;
+void setup() { servo.attach(9); }
+void loop() {
+  servo.write(90); delay(1000);
+  servo.write(0);  delay(1000);
+}</div>
+
+  <p><b>LED :</b></p>
+  <div class="code">pinMode(10, OUTPUT);
+pinMode(11, OUTPUT);
+digitalWrite(10, HIGH);
+digitalWrite(11, LOW);</div>
+
+  <h2>5. روابط مفيدة — Liens</h2>
+  <p>الموقع التفاعلي: https://mzoughinabil.github.io/smart-parking/</p>
+  <p>محاكاة Wokwi: https://wokwi.com/projects/484308556256444417</p>
+</div>
+</body>
+</html>
